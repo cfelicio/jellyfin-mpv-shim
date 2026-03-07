@@ -260,6 +260,7 @@ practical to use in most cases for the Flatpak version.
   - The external player may still be used by default if `libmpv` is not available.
 - `mpv_ext_path` - The path to the `mpv` binary to use. By default it uses the one in the PATH. Default: `null`
   - If you are using Windows, make sure to use two backslashes. Example: `C:\\path\\to\\mpv.exe`
+  - If external MPV startup times out on Windows when this is set, try leaving it as `null` and adding the `mpv.exe` directory to your system `PATH` instead.
 - `mpv_ext_ipc` - The path to the socket to control MPV. Default: `null`
   - If unset, the socket is a randomly selected temp file.
   - On Windows, this is just a name for the socket, not a path like on Linux.
@@ -545,6 +546,7 @@ found that using external MPV lessens the memory leak. To enable external MPV on
 - Unzip it with 7zip.
 - Configure `mpv_ext` to `true`. (See the config section.)
 - Configure `mpv_ext_path` to `C:\\replace\\with\\path\\to\\mpv.exe`. (Note usage of two `\\`.)
+- If that still times out when launching MPV, leave `mpv_ext_path` as `null` and add the MPV directory to your `PATH`.
 - Run the program and wait. (You'll probably have to use it for a while.)
 - Let me know if the high memory usage is with `mpv.exe` or the shim itself.
 

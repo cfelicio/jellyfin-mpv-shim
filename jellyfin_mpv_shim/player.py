@@ -100,6 +100,41 @@ def wait_property(
     return success
 
 
+def prepare_mpv_ext_path(mpv_location: Optional[str]) -> Optional[str]:
+    if not mpv_location:
+        return mpv_location
+
+    mpv_location = os.path.expandvars(os.path.expanduser(mpv_location))
+
+    if sys.platform.startswith(("win32", "cygwin")):
+        mpv_dir = os.path.dirname(mpv_location)
+        if mpv_dir:
+            current_path = os.environ.get("PATH", "")
+            path_entries = current_path.split(os.pathsep) if current_path else []
+            normalized_dir = os.path.normcase(os.path.normpath(mpv_dir))
+            normalized_entries = {
+                os.path.normcase(os.path.normpath(entry))
+                for entry in path_entries
+                if entry
+            }
+            if normalized_dir not in normalized_entries:
+                os.environ["PATH"] = os.pathsep.join([mpv_dir, current_path]) if current_path else mpv_dir
+                log.info(
+                    "Prepended configured mpv directory to PATH for external mpv startup: %s",
+                    mpv_dir,
+                )
+
+    if os.path.exists(mpv_location):
+        log.info("Using configured external mpv path: %s", mpv_location)
+    else:
+        log.warning(
+            "Configured external mpv path does not exist or is not accessible: %s",
+            mpv_location,
+        )
+
+    return mpv_location
+
+
 win_utils = None
 if sys.platform.startswith("win32") or sys.platform.startswith("cygwin"):
     try:
@@ -124,7 +159,7 @@ class PlayerManager(object):
     def __init__(self):
         self._video = None
         mpv_options = OrderedDict()
-        mpv_location = settings.mpv_ext_path
+        mpv_location = prepare_mpv_ext_path(settings.mpv_ext_path)
         # Use bundled path for MPV if not specified by user, on Mac OS, and frozen
         if (
             mpv_location is None
