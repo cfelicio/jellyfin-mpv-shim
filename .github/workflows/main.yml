@@ -5,6 +5,13 @@ on:
     branches:
       - master
       - main
+  workflow_dispatch:
+    inputs:
+      build_legacy:
+        description: Build legacy 64-bit and 32-bit Windows packages too
+        required: false
+        default: false
+        type: boolean
 jobs:
   build-win64:
     runs-on: windows-latest
@@ -51,7 +58,15 @@ jobs:
       with:
         name: windows
         path: ${{ github.workspace }}/publish/Installer/*.exe
+    - name: Archive portable app bundle
+      uses: actions/upload-artifact@v4
+      with:
+        name: windows-portable
+        path: |
+          ${{ github.workspace }}/dist/run/**
+          ${{ github.workspace }}/dist/run.exe.manifest
   build-win64-legacy:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_legacy }}
     runs-on: windows-latest
     steps:
     - name: Checkout Repository
@@ -96,7 +111,15 @@ jobs:
       with:
         name: windows-legacy64
         path: ${{ github.workspace }}/publish/Installer/*.exe
+    - name: Archive portable app bundle
+      uses: actions/upload-artifact@v4
+      with:
+        name: windows-legacy64-portable
+        path: |
+          ${{ github.workspace }}/dist/run/**
+          ${{ github.workspace }}/dist/run.exe.manifest
   build-win32:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_legacy }}
     runs-on: windows-latest
     steps:
     - name: Checkout Repository
@@ -141,3 +164,10 @@ jobs:
       with:
         name: windows-legacy32
         path: ${{ github.workspace }}/publish/InstallerLegacy/*.exe
+    - name: Archive portable app bundle
+      uses: actions/upload-artifact@v4
+      with:
+        name: windows-legacy32-portable
+        path: |
+          ${{ github.workspace }}/dist/run/**
+          ${{ github.workspace }}/dist/run.exe.manifest
